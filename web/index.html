@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!--
+  Mi Rincón Literario
+  Fichero: index.html
+  Funcionalidad: Portal web: logo, quiénes somos, qué ofrecemos, capturas, formulario de contacto y descarga del APK.
+  Autora: Marta Gómez Palencia
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi Rincón Literario</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="#inicio">📖 Mi Rincón Literario</a>
+    <nav>
+      <a href="#quienes">Quiénes somos</a>
+      <a href="#ofrecemos">Qué ofrecemos</a>
+      <a href="#capturas">Capturas</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="inicio" class="hero">
+      <h1>Tu biblioteca, tus lecturas, tu comunidad</h1>
+      <p>La app para lectores hispanohablantes que quieren organizar sus libros y compartir su pasión por la lectura.</p>
+      <a class="button" href="mirinconliterario.apk" download>Descargar APK para Android</a>
+      <p class="small">Requiere Android 8.0 o superior. Activa «Instalar apps de origen desconocido» para instalarla.</p>
+    </section>
+
+    <section id="quienes">
+      <h2>Quiénes somos</h2>
+      <p>Mi Rincón Literario es un proyecto integrado del ciclo de Desarrollo de Aplicaciones Multiplataforma (IES Portada Alta,
+        curso 2025/2026), creado por Marta Gómez Palencia. Nace de una idea sencilla: tener en un solo sitio todo lo que
+        te importa de tus lecturas, con un tono cálido y cercano.</p>
+    </section>
+
+    <section id="ofrecemos">
+      <h2>Qué ofrecemos</h2>
+      <div class="grid">
+        <article><h3>Biblioteca personal</h3><p>Leyendo, por leer, leídos y abandonados, con filtros, colecciones y sagas.</p></article>
+        <article><h3>Seguimiento</h3><p>Progreso por páginas o por tiempo en audiolibros, fechas y relecturas.</p></article>
+        <article><h3>Citas y opiniones</h3><p>Guarda tus citas y notas, valora de 0,5 a 5 estrellas y protege a otros de los spoilers.</p></article>
+        <article><h3>Estadísticas</h3><p>Libros, páginas, géneros, autores y formatos en gráficos claros.</p></article>
+        <article><h3>Comunidad</h3><p>Sigue a otros lectores, comparte opiniones y participa en lecturas conjuntas.</p></article>
+        <article><h3>Grupos y clubes</h3><p>Grupos privados con próximas lecturas, conversación y avisos.</p></article>
+      </div>
+    </section>
+
+    <section id="capturas">
+      <h2>Capturas</h2>
+      <div class="grid shots">
+        <div class="shot">Inicio<br><small>(añade aquí screenshot1.png)</small></div>
+        <div class="shot">Biblioteca<br><small>(screenshot2.png)</small></div>
+        <div class="shot">Ficha de libro<br><small>(screenshot3.png)</small></div>
+        <div class="shot">Estadísticas<br><small>(screenshot4.png)</small></div>
+      </div>
+    </section>
+
+    <section id="contacto">
+      <h2>Contacto</h2>
+      <form id="contactForm">
+        <label>Nombre <input name="nombre" required></label>
+        <label>Correo <input type="email" name="correo" required></label>
+        <label>Mensaje <textarea name="mensaje" rows="5" required></textarea></label>
+        <label class="check"><input type="checkbox" required> He leído y acepto la <a href="#privacidad">política de privacidad</a>.</label>
+        <button class="button" type="submit">Enviar</button>
+        <p id="formMsg" class="small"></p>
+      </form>
+    </section>
+
+    <section id="privacidad">
+      <h2>Privacidad y RGPD</h2>
+      <p>Solo tratamos los datos necesarios para el funcionamiento de la app (correo, nombre de usuario y tus datos de lectura),
+        alojados en Google Firebase y cifrados en tránsito mediante HTTPS/TLS. Las contraseñas las gestiona Firebase Authentication:
+        la app nunca las almacena. Tus citas, notas y lecturas son privadas. Puedes solicitar el acceso, la rectificación o la
+        eliminación de tus datos a través del formulario de contacto.</p>
+    </section>
+  </main>
+
+  <footer>© 2026 Mi Rincón Literario · Marta Gómez Palencia · Proyecto Integrado DAM</footer>
+
+  <script>
+    // El formulario abre el cliente de correo del usuario (no hay servidor propio).
+    // Sustituye la dirección por la real antes de publicar.
+    document.getElementById('contactForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target;
+      var cuerpo = encodeURIComponent('Nombre: ' + f.nombre.value + '\nCorreo: ' + f.correo.value + '\n\n' + f.mensaje.value);
+      window.location.href = 'mailto:contacto@mirinconliterario.example?subject=' + encodeURIComponent('Contacto web') + '&body=' + cuerpo;
+      document.getElementById('formMsg').textContent = 'Se abrirá tu aplicación de correo para enviar el mensaje.';
+    });
+  </script>
+</body>
+</html>

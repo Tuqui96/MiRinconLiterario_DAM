@@ -1,0 +1,56 @@
+# Esquema de navegación y modelo de datos
+
+Autora: Marta Gómez Palencia (borrador para la memoria).
+
+## Navegación
+
+```mermaid
+flowchart TD
+    Splash --> Login
+    Splash --> Home
+    Login --> Register
+    Login --> Forgot[Recuperar contraseña]
+    Login --> Home
+    subgraph Barra inferior
+      Home[Inicio]
+      Library[Biblioteca]
+      Search[Buscar]
+      Community[Comunidad]
+      Profile[Perfil]
+    end
+    Home --> Notifications[Notificaciones]
+    Home --> Book[Ficha de libro]
+    Library --> Book
+    Library --> Collections[Colecciones] --> CollectionDetail[Detalle de colección] --> Book
+    Search --> Book
+    Book --> Author[Autor] --> Book
+    Book --> Quotes[Citas y notas]
+    Book --> NewBuddy[Nueva lectura conjunta]
+    Community --> User[Perfil público] --> Book
+    Community --> BuddyList[Lecturas conjuntas] --> BuddyDetail[Detalle lectura conjunta]
+    BuddyList --> NewBuddy --> BuddyDetail
+    Community --> Groups[Grupos] --> GroupDetail[Detalle de grupo]
+    GroupDetail --> BuddyDetail
+    GroupDetail --> NewBuddy
+    Profile --> Stats[Estadísticas]
+    Profile --> Quotes
+    Profile --> Collections
+    Notifications --> BuddyDetail
+    Notifications --> GroupDetail
+    Notifications --> Book
+    Notifications --> User
+```
+
+## Modelo lógico en Firestore (cambios respecto al borrador del plan)
+
+El modelo es el del diseño inicial del proyecto, con estos ajustes de implementación:
+
+- `users/{uid}`: no se guarda el correo (es dato personal y el perfil es legible por otros usuarios); está en Firebase Auth.
+- `users/{uid}/library/{bookId}`: el id del documento es el `bookId` (un libro, una entrada) y se guardan copias de
+  `title`, `authorIds`, `authorNames`, `genreIds`, `coverUrl`, `totalPages` para pintar la biblioteca sin leer el catálogo.
+- `users/{uid}/readings/{id}`: además guarda `title`, `authorNames`, `genreIds`, `coverUrl` para las estadísticas.
+- `reviews/{uid_bookId}`: una opinión por usuario y libro; `likedBy[]` evita duplicar "me gusta"; `replies/{id}` subcolección.
+- `books/{id}`: añade `authorNames[]` (desnormalizado) junto a `authorIds[]`.
+- `buddyReads/{id}`: guarda `bookTitle`, `coverUrl`, `totalPages` para listarlas sin leer el catálogo.
+- `users/{uid}/following/{other}`: guarda `username` y `displayName`.
+- `users/{uid}/notifications/{id}`: añade `fromName` y `text`.

@@ -1,0 +1,25 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Secretos y claves (nunca a Git)
+app/google-services.json
+*.jks
+*.keystore
+keystore.properties
+
+# Documentos de trabajo que no forman parte de la entrega
+/CLAUDE.md
+/PLAN_PROYECTO.md

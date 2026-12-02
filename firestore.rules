@@ -1,0 +1,125 @@
+// Mi Rincón Literario
+// Fichero: firestore.rules
+// Funcionalidad: Reglas de seguridad de Cloud Firestore. Cada usuario solo lee y escribe sus datos privados;
+//                los grupos y las lecturas conjuntas solo los ven sus miembros/participantes.
+// Autora: Marta Gómez Palencia
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // ---------- Usuarios ----------
+    match /users/{uid} {
+      // Perfil público básico (nombre de usuario, nombre, bio). No se guarda el correo.
+      allow read: if signedIn();
+      allow create, update: if isMe(uid);
+      allow delete: if false;
+
+      // Biblioteca: visible para otros usuarios (perfil público: qué está leyendo, valoraciones)
+      match /library/{id} {
+        allow read: if signedIn();
+        allow write: if isMe(uid);
+      }
+      // Datos totalmente privados
+      match /readings/{id}    { allow read, write: if isMe(uid); }
+      match /quotes/{id}      { allow read, write: if isMe(uid); }
+      match /collections/{id} { allow read, write: if isMe(uid); }
+
+      match /following/{other} {
+        allow read: if signedIn();
+        allow write: if isMe(uid);
+      }
+      // Notificaciones: las lee y borra su dueño; cualquiera con sesión puede enviar (indicando que es el remitente)
+      match /notifications/{id} {
+        allow read, update, delete: if isMe(uid);
+        allow create: if signedIn() && request.resource.data.fromUid == request.auth.uid;
+      }
+    }
+
+    // ---------- Catálogo compartido ----------
+    match /books/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if false;
+    }
+    match /authors/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if false;
+    }
+    match /genres/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn();
+      allow update, delete: if false;
+    }
+
+    // ---------- Opiniones públicas ----------
+    match /reviews/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      // El autor edita su opinión; cualquiera puede dar/quitar "me gusta" (solo cambian likes y likedBy)
+      allow update: if signedIn() && (
+        resource.data.uid == request.auth.uid ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'likedBy'])
+      );
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+
+      match /replies/{rid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+
+    // ---------- Lecturas conjuntas: solo participantes ----------
+    match /buddyReads/{id} {
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if signedIn() && request.auth.uid in resource.data.participantUids;
+      allow update: if signedIn() && request.auth.uid in resource.data.participantUids;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      function isParticipant() {
+        return signedIn() && request.auth.uid in get(/databases/$(database)/documents/buddyReads/$(id)).data.participantUids;
+      }
+      match /progress/{uid} {
+        allow read: if isParticipant();
+        allow write: if isParticipant() && isMe(uid);
+      }
+      match /comments/{cid} {
+        allow read: if isParticipant();
+        allow create: if isParticipant() && request.resource.data.uid == request.auth.uid;
+      }
+    }
+
+    // ---------- Grupos: solo miembros ----------
+    match /groups/{id} {
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
+      // La administradora gestiona el grupo; un miembro solo puede salirse (cambia memberUids)
+      allow update: if signedIn() && (
+        resource.data.ownerUid == request.auth.uid ||
+        (request.auth.uid in resource.data.memberUids &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids']))
+      );
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      function isMember() {
+        return signedIn() && request.auth.uid in get(/databases/$(database)/documents/groups/$(id)).data.memberUids;
+      }
+      function isAdmin() {
+        return signedIn() && get(/databases/$(database)/documents/groups/$(id)).data.ownerUid == request.auth.uid;
+      }
+      match /upcoming/{uid} {
+        allow read: if isMember();
+        allow write: if isAdmin();
+      }
+      match /messages/{mid} {
+        allow read: if isMember();
+        allow create: if isMember() && request.resource.data.uid == request.auth.uid;
+        allow delete: if isAdmin();
+      }
+    }
+  }
+}

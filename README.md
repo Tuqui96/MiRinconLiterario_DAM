@@ -1,0 +1,65 @@
+# Mi Rincón Literario
+
+Proyecto Integrado DAM · IES Portada Alta · Curso 2026/2027 · Autora: Marta Gómez Palencia
+
+App Android (Kotlin + Jetpack Compose) para lectores hispanohablantes: biblioteca personal, seguimiento de
+lecturas, citas y notas, valoraciones, estadísticas, comunidad, lecturas conjuntas y grupos.
+
+## Puesta en marcha (una sola vez)
+
+1. **Firebase Console** → crea un proyecto y registra una app Android con el paquete `com.example.mirinconliterario`
+   (o el que decidas). Descarga `google-services.json` y cópialo a `app/`. *No se sube a Git.*
+2. Activa **Authentication → Correo/contraseña** y **Cloud Firestore** (modo producción).
+3. Publica las reglas: copia `firestore.rules` en *Firestore → Reglas* (o `firebase deploy --only firestore:rules`).
+4. (Opcional) Clave de **Google Books API**: añade `GOOGLE_BOOKS_API_KEY=tuClave` a `local.properties`.
+   Sin clave la API funciona con cuota limitada.
+5. Abre en Android Studio, sincroniza Gradle y ejecuta en un emulador (API 26+).
+
+## Importar libros desde un CSV
+
+En **Perfil → Importar libros** se puede subir un CSV (exportado de Goodreads o StoryGraph, o una hoja de Excel/Sheets
+guardada como CSV) para añadir libros ya leídos. Se detecta solo la codificación (UTF-8 o Windows-1252), el separador
+(`,` `;` tabulador) y las columnas por su nombre en español o inglés (Título, Autor, ISBN, Páginas, Año, Valoración,
+Fecha de lectura, Estado, Formato, Opinión). Hay vista previa antes de guardar; los libros que ya estén en la
+biblioteca se omiten; sin columna de estado se importan como "Leídos"; las portadas se añaden después desde la ficha.
+La valoración y la opinión importadas son privadas (no se publican). Archivo de ejemplo: `docs/ejemplo_importacion.csv`.
+Es una mejora fuera del anteproyecto original y se presenta como tal.
+
+## Búsqueda de libros con respaldo (decisión de diseño)
+
+La búsqueda consulta primero **Google Books**. Si esta API alcanza su límite de consultas (HTTP 429), la cuota/clave
+falla (403) o el servicio no está disponible (5xx), `BookSearchService` usa de forma transparente **Open Library**
+(API abierta, sin clave, con portadas). Se añadió tras comprobar que la cuota anónima de Google se agota con facilidad
+durante el desarrollo. Los libros de Open Library se guardan con `openLibraryId` para no duplicarlos en el catálogo,
+y sus temas en inglés se traducen a los géneros maestros (`GenreMapper`). Como la app es para hispanohablantes, la
+búsqueda pide primero obras con **edición en español** (`language=spa` + `editions`) y usa el título, la portada, el
+ISBN, el año y las páginas de esa edición; si no existe ninguna, repite la búsqueda sin filtro de idioma.
+Para mejor cobertura se recomienda además crear la clave de Google Books.
+
+Sin `google-services.json` la app compila, pero al abrirla muestra un aviso de que Firebase no está configurado.
+
+## Estructura
+
+```
+data/model        data classes y enums de Firestore
+data/remote       Retrofit: GoogleBooksApi + DTO + mapper
+data/repository   Auth, User, Book, Library, Quote/Collection, Review, Notification, BuddyRead, Group
+ui/theme          colores, tipografía, tema
+ui/navigation     rutas, NavGraph, MainViewModel (notificaciones en tiempo real)
+ui/components     portada, estrellas, progreso, tarjeta de opinión, gráficos (Vico)…
+ui/screens        auth, home, library, book, search, collections, authors, stats, profile,
+                  community, buddyread, groups, notifications, quotes
+util              UiState, formateadores, estadísticas y filtros (puros y testeados), errores
+```
+
+## Pruebas
+
+```
+./gradlew testDebugUnitTest            # tests unitarios (estadísticas, filtros, spoilers, validaciones, AuthViewModel)
+./gradlew connectedDebugAndroidTest    # tests de interfaz (necesita emulador)
+```
+Tabla de pruebas manuales y fichas de operación: carpeta `docs/`.
+
+## Portal web
+Carpeta `web/` (HTML/CSS) lista para Firebase Hosting (`firebase.json`). Sustituye `web/mirinconliterario.apk`
+por el APK firmado y la dirección de contacto antes de publicar.

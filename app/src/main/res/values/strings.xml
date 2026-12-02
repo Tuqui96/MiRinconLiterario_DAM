@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Mi Rincón Literario
+  Fichero: strings.xml
+  Funcionalidad: Todos los textos visibles de la aplicación (en español).
+  Autora: Marta Gómez Palencia
+-->
+<resources>
+    <!-- General -->
+    <string name="app_name">Mi Rincón Literario</string>
+    <string name="tagline">Tu biblioteca, tus lecturas, tu comunidad</string>
+    <string name="firebase_missing">Firebase no está configurado. Añade el archivo google-services.json en la carpeta app/ y vuelve a compilar (ver README).</string>
+    <string name="back">Volver</string>
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="accept">Aceptar</string>
+    <string name="close">Cerrar</string>
+    <string name="delete">Eliminar</string>
+    <string name="remove">Quitar</string>
+    <string name="add">Añadir</string>
+    <string name="create">Crear</string>
+    <string name="send">Enviar</string>
+    <string name="all">Todos</string>
+    <string name="name">Nombre</string>
+    <string name="description">Descripción</string>
+    <string name="text">Texto</string>
+    <string name="book">Libro</string>
+    <string name="books">Libros</string>
+    <string name="pages">Páginas</string>
+    <string name="year">Año</string>
+    <string name="isbn">ISBN</string>
+    <string name="author">Autor/a</string>
+    <string name="genre">Género</string>
+    <string name="format">Formato</string>
+    <string name="status">Estado</string>
+    <string name="see_more">Ver más</string>
+    <string name="see_less">Ver menos</string>
+    <string name="pages_count">%1$d páginas</string>
+
+    <!-- Navegación -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_search">Buscar</string>
+    <string name="nav_community">Comunidad</string>
+    <string name="nav_profile">Perfil</string>
+
+    <!-- Autenticación -->
+    <string name="login_title">Inicia sesión</string>
+    <string name="login_action">Entrar</string>
+    <string name="register_title">Crea tu cuenta</string>
+    <string name="register_action">Registrarme</string>
+    <string name="forgot_title">Recuperar contraseña</string>
+    <string name="forgot_info">Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.</string>
+    <string name="forgot_action">Enviar enlace</string>
+    <string name="forgot_sent">Te hemos enviado un correo con las instrucciones.</string>
+    <string name="forgot_password">He olvidado mi contraseña</string>
+    <string name="go_register">¿No tienes cuenta? Regístrate</string>
+    <string name="go_login">Ya tengo cuenta: iniciar sesión</string>
+    <string name="email">Correo electrónico</string>
+    <string name="password">Contraseña</string>
+    <string name="password_repeat">Repite la contraseña</string>
+    <string name="username">Nombre de usuario</string>
+    <string name="username_hint">De 3 a 20 caracteres: letras minúsculas, números, _ o .</string>
+    <string name="display_name">Nombre para mostrar</string>
+    <string name="logout">Cerrar sesión</string>
+
+    <!-- Errores -->
+    <string name="err_generic">Ha ocurrido un error. Inténtalo de nuevo.</string>
+    <string name="err_books_quota">Google Books ha alcanzado su límite de consultas. Inténtalo más tarde o configura una clave de API (ver README).</string>
+    <string name="err_network">Sin conexión. Revisa tu internet.</string>
+    <string name="err_permission">No tienes permiso para hacer esto.</string>
+    <string name="err_invalid_credentials">Correo o contraseña incorrectos.</string>
+    <string name="err_email_in_use">Ese correo ya está registrado.</string>
+    <string name="err_weak_password">La contraseña debe tener al menos 6 caracteres.</string>
+    <string name="err_username_taken">Ese nombre de usuario ya está en uso.</string>
+    <string name="err_email_invalid">Escribe un correo válido.</string>
+    <string name="err_password_empty">Escribe tu contraseña.</string>
+    <string name="err_passwords_differ">Las contraseñas no coinciden.</string>
+    <string name="err_username_invalid">El usuario debe tener de 3 a 20 caracteres (minúsculas, números, _ o .).</string>
+    <string name="err_title_required">El título es obligatorio.</string>
+    <string name="err_progress_over_total">El progreso no puede superar el total.</string>
+    <string name="err_dates_order">La fecha de fin no puede ser anterior a la de inicio.</string>
+    <string name="err_choose_book">Elige un libro.</string>
+
+    <!-- Inicio -->
+    <string name="notifications">Notificaciones</string>
+    <string name="read_this_year">leídos este año</string>
+    <string name="books_in_library">en tu biblioteca</string>
+    <string name="reading_now">Leyendo ahora</string>
+    <string name="nothing_reading">No estás leyendo nada ahora mismo.</string>
+    <string name="find_book">Buscar un libro</string>
+    <string name="up_next">Próximas lecturas</string>
+
+    <!-- Búsqueda -->
+    <string name="search_title">Buscar libros</string>
+    <string name="search_hint">Título, autor o ISBN</string>
+    <string name="search_idle">Busca un libro para añadirlo a tu biblioteca.</string>
+    <string name="search_empty">No se han encontrado resultados.</string>
+    <string name="search_empty_isbn">No hemos encontrado ese ISBN en nuestras fuentes (suele pasar con ediciones muy recientes). Puedes añadir el libro a mano con ese ISBN.</string>
+    <string name="search_isbn_invalid">El ISBN debe tener 10 o 13 cifras (puedes escribirlo con guiones).</string>
+    <string name="add_manual_with_isbn">Añadir manualmente con este ISBN</string>
+    <string name="search_mode_all">Todo</string>
+    <string name="search_mode_title">Título</string>
+    <string name="search_mode_author">Autor</string>
+    <string name="search_mode_isbn">ISBN</string>
+    <string name="add_manual">Añadir manualmente</string>
+    <string name="book_title">Título</string>
+    <string name="authors_comma">Autores (separados por comas)</string>
+    <string name="add_to_library">Añadir a mi biblioteca</string>
+
+    <!-- Estados y formatos -->
+    <string name="status_reading">Leyendo</string>
+    <string name="status_to_read">Por leer</string>
+    <string name="status_read">Leídos</string>
+    <string name="status_abandoned">Abandonados</string>
+    <string name="format_physical">Físico</string>
+    <string name="format_digital">Digital</string>
+    <string name="format_audio">Audiolibro</string>
+
+    <!-- Biblioteca -->
+    <string name="search_library">Buscar en mi biblioteca</string>
+    <string name="library_empty">No hay libros en esta lista.</string>
+    <string name="change_view">Cambiar vista</string>
+    <string name="filters">Filtros</string>
+    <string name="clear_filters">Quitar filtros</string>
+    <string name="sort_by">Ordenar</string>
+    <string name="sort_title">Título</string>
+    <string name="sort_author">Autor</string>
+    <string name="sort_date">Fecha de alta</string>
+    <string name="sort_rating">Valoración</string>
+
+    <!-- Ficha de libro -->
+    <string name="book_not_found">No se ha encontrado el libro.</string>
+    <string name="edit_genres">Editar géneros</string>
+    <string name="not_in_library">Este libro no está en tu biblioteca</string>
+    <string name="reading_progress">Progreso de lectura</string>
+    <string name="update_progress">Actualizar progreso</string>
+    <string name="progress_pages">Página %1$d de %2$d</string>
+    <string name="progress_minutes">%1$s de %2$s</string>
+    <string name="loading">Cargando…</string>
+    <string name="edit_names">Editar datos del libro</string>
+    <string name="err_pages_invalid">El número de páginas no es válido.</string>
+    <string name="edit_names_note">El cambio solo afecta a tu biblioteca.</string>
+    <string name="cover_add">Añadir portada</string>
+    <string name="cover_change">Cambiar portada</string>
+    <string name="cover_choose">Elegir portada</string>
+    <string name="cover_gallery">Elegir de la galería</string>
+    <string name="cover_link">Usar un enlace a una imagen</string>
+    <string name="cover_link_hint">Dirección de la imagen (https://…)</string>
+    <string name="cover_use_link">Usar este enlace</string>
+    <string name="cover_search">Buscar portadas</string>
+    <string name="cover_search_hint">Título, autor o ISBN</string>
+    <string name="cover_none_found">No se han encontrado portadas.</string>
+    <string name="cover_restore">Restaurar la portada original</string>
+    <string name="err_cover_image">No se ha podido leer la imagen. Prueba con otra.</string>
+    <string name="err_cover_url">Escribe una dirección que empiece por https://</string>
+    <string name="audio_duration">Duración del audiolibro</string>
+    <string name="audio_duration_hint">Formato hh:mm o hh:mm:ss (por ejemplo, 13:53:33)</string>
+    <string name="audiobook_duration">Audiolibro: %1$s</string>
+    <string name="err_duration_invalid">La duración no es válida. Usa el formato hh:mm o hh:mm:ss.</string>
+    <string name="current_page">Página actual</string>
+    <string name="total_pages">Total de páginas</string>
+    <string name="current_time">Tiempo escuchado (hh:mm)</string>
+    <string name="total_time">Duración total (hh:mm)</string>
+    <string name="quotes_notes">Citas y notas</string>
+    <string name="buddy_read">Lectura conjunta</string>
+    <string name="add_to_collection">Añadir a colección</string>
+    <string name="reread">Releer</string>
+    <string name="reading_history">Historial de lecturas</string>
+    <string name="edit_dates">Editar fechas</string>
+    <string name="start_date">Inicio: %1$s</string>
+    <string name="end_date">Fin: %1$s</string>
+    <string name="remove_from_library">Eliminar de mi biblioteca</string>
+    <string name="remove_confirm">Se quitará el libro de tu biblioteca y su historial de lecturas. ¿Continuar?</string>
+    <string name="my_rating">Mi valoración</string>
+    <string name="my_review">Mi opinión (opcional)</string>
+    <string name="contains_spoilers">Contiene spoilers</string>
+    <string name="save_review">Guardar y publicar</string>
+    <string name="public_reviews">Opiniones de los lectores</string>
+    <string name="no_reviews">Todavía no hay opiniones.</string>
+    <string name="spoiler_hidden">Esta opinión contiene spoilers.</string>
+    <string name="spoiler_show">Mostrar</string>
+    <string name="like">Me gusta</string>
+    <string name="replies">Respuestas</string>
+    <string name="write_reply">Escribe una respuesta</string>
+
+    <!-- Citas -->
+    <string name="quotes_private">Tus citas y notas son privadas.</string>
+    <string name="quotes_empty">Aún no has guardado citas ni notas.</string>
+    <string name="new_quote">Nueva cita o nota</string>
+    <string name="quote">Cita</string>
+    <string name="note">Nota</string>
+    <string name="page_or_location">Página o ubicación</string>
+
+    <!-- Colecciones -->
+    <string name="collections">Colecciones</string>
+    <string name="collection">Colección</string>
+    <string name="no_collections">Aún no tienes colecciones.</string>
+    <string name="new_collection">Nueva colección</string>
+    <string name="collection_progress">%1$d de %2$d leídos</string>
+    <string name="collection_empty">Esta colección aún no tiene libros.</string>
+    <string name="collection_delete_confirm">Se eliminará la colección (los libros se mantienen en tu biblioteca).</string>
+    <string name="add_book">Añadir libro</string>
+    <string name="col_saga">Saga</string>
+    <string name="col_trilogy">Trilogía</string>
+    <string name="col_bilogy">Bilogía</string>
+    <string name="col_other">Otra</string>
+
+    <!-- Autores -->
+    <string name="author_bio">Información del autor/a</string>
+    <string name="author_no_bio">Sin información todavía.</string>
+    <string name="edit_bio">Editar información</string>
+    <string name="author_books">Libros</string>
+    <string name="no_books">No hay libros de este autor.</string>
+
+    <!-- Estadísticas -->
+    <string name="statistics">Estadísticas</string>
+    <string name="all_years">Todos los años</string>
+    <string name="audio_hours">Horas de audio</string>
+    <string name="stats_empty">Aún no has terminado ningún libro en este periodo.</string>
+    <string name="books_per_year">Libros por año</string>
+    <string name="books_per_month">Libros por mes</string>
+    <string name="pages_per_year">Páginas por año</string>
+    <string name="pages_per_month">Páginas por mes</string>
+    <string name="top_genres">Géneros más leídos</string>
+    <string name="top_authors">Autores más leídos</string>
+    <string name="rating_distribution">Distribución de valoraciones</string>
+    <string name="formats_used">Formatos utilizados</string>
+
+    <!-- Perfil -->
+    <string name="average_rating">Valoración media</string>
+    <string name="usual_genres">Géneros habituales: %1$s</string>
+    <string name="edit_profile">Editar perfil</string>
+    <string name="bio">Biografía</string>
+    <string name="follow">Seguir</string>
+    <string name="unfollow">Dejar de seguir</string>
+    <string name="opinions">Opiniones</string>
+
+    <!-- Importación de libros (CSV) -->
+    <string name="import_books">Importar libros</string>
+    <string name="import_title">Importar libros</string>
+    <string name="import_intro">Añade a tu biblioteca libros que ya tienes guardados en otro sitio. Elige un archivo CSV, por ejemplo el que exportan Goodreads o StoryGraph, o una hoja de Excel o Google Sheets guardada como CSV.</string>
+    <string name="import_columns_title">Columnas que se reconocen</string>
+    <string name="import_columns_help">Título (obligatoria), Autor, ISBN, Páginas, Año, Valoración, Fecha de lectura, Estado y Formato. Los nombres pueden estar en español o en inglés (Title, Author, My Rating, Date Read, Exclusive Shelf…).</string>
+    <string name="import_notes">Los libros que ya estén en tu biblioteca se omitirán. Si el archivo no trae estado, se importan como «Leídos». La valoración y la opinión se guardan solo en tu biblioteca (no se publican). Las portadas puedes añadirlas después desde la ficha de cada libro.</string>
+    <string name="import_choose">Elegir archivo CSV</string>
+    <string name="import_choose_other">Elegir otro archivo</string>
+    <string name="import_see_help">Volver a las instrucciones</string>
+    <plurals name="import_detected">
+        <item quantity="one">%1$d libro detectado</item>
+        <item quantity="other">%1$d libros detectados</item>
+    </plurals>
+    <plurals name="import_skipped_no_title">
+        <item quantity="one">%1$d fila sin título se omitirá</item>
+        <item quantity="other">%1$d filas sin título se omitirán</item>
+    </plurals>
+    <string name="import_recognised_columns">Columnas reconocidas: %1$s</string>
+    <string name="import_preview">Vista previa</string>
+    <string name="import_and_more">… y %1$d más</string>
+    <string name="import_start">Importar a mi biblioteca</string>
+    <string name="import_progress">Importando %1$d de %2$d</string>
+    <string name="import_wait">No cierres la aplicación hasta que termine.</string>
+    <string name="import_done">Importación terminada</string>
+    <plurals name="import_result_imported">
+        <item quantity="one">%1$d libro importado</item>
+        <item quantity="other">%1$d libros importados</item>
+    </plurals>
+    <plurals name="import_result_duplicates">
+        <item quantity="one">%1$d libro omitido porque ya estaba en tu biblioteca</item>
+        <item quantity="other">%1$d libros omitidos porque ya estaban en tu biblioteca</item>
+    </plurals>
+    <plurals name="import_result_failed">
+        <item quantity="one">%1$d libro no se pudo importar</item>
+        <item quantity="other">%1$d libros no se pudieron importar</item>
+    </plurals>
+    <plurals name="import_create_collections">
+        <item quantity="one">Crear una colección con la serie detectada (sus libros, ordenados por número)</item>
+        <item quantity="other">Crear colecciones con las %1$d series detectadas (sus libros, ordenados por número)</item>
+    </plurals>
+    <plurals name="import_result_updated">
+        <item quantity="one">%1$d libro que ya tenías se ha reparado (título sin la serie)</item>
+        <item quantity="other">%1$d libros que ya tenías se han reparado (título sin la serie)</item>
+    </plurals>
+    <plurals name="import_result_collections_created">
+        <item quantity="one">%1$d colección creada</item>
+        <item quantity="other">%1$d colecciones creadas</item>
+    </plurals>
+    <plurals name="import_result_collections_updated">
+        <item quantity="one">%1$d colección existente ampliada</item>
+        <item quantity="other">%1$d colecciones existentes ampliadas</item>
+    </plurals>
+    <string name="import_back">Volver al perfil</string>
+    <string name="import_another">Importar otro archivo</string>
+    <string name="err_import_read">No se ha podido leer el archivo.</string>
+    <string name="err_import_too_big">El archivo es demasiado grande (máximo 5 MB).</string>
+    <string name="err_import_no_title">No se ha encontrado la columna de título. Comprueba que la primera fila tiene los nombres de las columnas (Título o Title).</string>
+    <string name="err_import_empty">El archivo no contiene ningún libro con título.</string>
+    <string name="err_import_too_many">El archivo tiene demasiados libros (máximo 2000). Divídelo en varios archivos.</string>
+
+    <!-- Comunidad -->
+    <string name="search_users">Buscar usuarios</string>
+    <string name="no_users_found">No se han encontrado usuarios.</string>
+    <string name="following">Siguiendo</string>
+    <string name="following_empty">Todavía no sigues a nadie.</string>
+    <string name="recent_opinions">Opiniones recientes</string>
+    <string name="feed_empty">Aquí verás las opiniones de las personas a las que sigues.</string>
+
+    <!-- Lecturas conjuntas -->
+    <string name="buddy_reads">Lecturas conjuntas</string>
+    <string name="new_buddy_read">Nueva lectura conjunta</string>
+    <string name="buddy_empty">No participas en ninguna lectura conjunta.</string>
+    <plurals name="participants_count">
+        <item quantity="one">%1$d participante</item>
+        <item quantity="other">%1$d participantes</item>
+    </plurals>
+    <string name="buddy_group_info">Se invitará a todos los miembros del grupo «%1$s».</string>
+    <string name="invite_readers">Invitar a lectores</string>
+    <string name="invite_none">Sigue a otros lectores para poder invitarlos.</string>
+    <string name="progress_of_all">Progreso de los participantes</string>
+    <string name="my_page">Mi página actual</string>
+    <string name="comments">Comentarios</string>
+    <string name="spoiler_protection">Solo ves los comentarios de páginas que ya has leído.</string>
+    <string name="page_n">pág. %1$d</string>
+    <string name="comment_locked">🔒 Comentario de la página %1$d</string>
+    <string name="comment_page">Página del comentario</string>
+    <string name="write_comment">Escribe un comentario</string>
+    <string name="leave_buddy">Salir de la lectura conjunta</string>
+
+    <!-- Grupos -->
+    <string name="groups">Grupos</string>
+    <string name="groups_empty">No perteneces a ningún grupo.</string>
+    <string name="new_group">Nuevo grupo</string>
+    <string name="private_group">Grupo privado</string>
+    <string name="members">Miembros</string>
+    <plurals name="members_count">
+        <item quantity="one">%1$d miembro</item>
+        <item quantity="other">%1$d miembros</item>
+    </plurals>
+    <string name="admin">administradora</string>
+    <string name="expel">Expulsar</string>
+    <string name="invite_member">Invitar a un miembro</string>
+    <string name="upcoming_reads">Próximas lecturas</string>
+    <string name="upcoming_empty">No hay próximas lecturas.</string>
+    <string name="add_upcoming">Añadir próxima lectura</string>
+    <string name="group_buddy_reads">Lecturas conjuntas del grupo</string>
+    <string name="conversation">Conversación</string>
+    <string name="write_message">Escribe un mensaje</string>
+    <string name="delete_group">Eliminar grupo</string>
+    <string name="delete_group_confirm">Se eliminará el grupo para todos sus miembros. ¿Continuar?</string>
+    <string name="leave_group">Salir del grupo</string>
+
+    <!-- Notificaciones -->
+    <string name="notifications_empty">No tienes notificaciones.</string>
+    <string name="mark_all_read">Marcar todas como leídas</string>
+    <string name="notif_channel">Actividad social</string>
+    <string name="notif_buddy_invite">@%1$s te ha invitado a la lectura conjunta de «%2$s».</string>
+    <string name="notif_group_invite">@%1$s te ha añadido al grupo «%2$s».</string>
+    <string name="notif_like">A @%1$s le gusta tu opinión sobre «%2$s».</string>
+    <string name="notif_reply">@%1$s ha respondido a tu opinión sobre «%2$s».</string>
+    <string name="notif_group_activity">@%1$s ha añadido una novedad en %2$s.</string>
+    <string name="notif_follower">@%1$s ha empezado a seguirte.</string>
+</resources>
