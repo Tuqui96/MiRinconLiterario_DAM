@@ -132,7 +132,8 @@ fun AppNavGraph(mainVm: MainViewModel = viewModel()) {
     // Notificaciones del sistema mientras la app está abierta
     LaunchedEffect(Unit) { mainVm.incoming.collect { NotificationHelper.show(context, it) } }
 
-    val showBottomBar = currentRoute in bottomItems.map { it.route }
+    // La barra inferior se ve en todas las pantallas salvo en el arranque y en el acceso (login, registro, contraseña)
+    val showBottomBar = currentRoute != null && currentRoute !in setOf(Routes.SPLASH, Routes.LOGIN, Routes.REGISTER, Routes.FORGOT)
 
     // Los insets del sistema los gestiona cada pantalla (TopAppBar) y la barra inferior;
     // en pantallas sin barra inferior se añade el padding de la barra de navegación.
@@ -144,9 +145,13 @@ fun AppNavGraph(mainVm: MainViewModel = viewModel()) {
                     NavigationBarItem(
                         selected = currentRoute == item.route,
                         onClick = {
-                            nav.navigate(item.route) {
-                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true; restoreState = true
+                            // Si la sección ya está en la pila (p. ej. estoy en la ficha de un libro abierto desde la
+                            // biblioteca) se vuelve a ella; si no, se navega a ella como pestaña principal.
+                            if (!nav.popBackStack(item.route, inclusive = false)) {
+                                nav.navigate(item.route) {
+                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true; restoreState = true
+                                }
                             }
                         },
                         icon = { Icon(item.icon, null) },

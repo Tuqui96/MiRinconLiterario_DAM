@@ -17,7 +17,8 @@ service cloud.firestore {
       allow create, update: if isMe(uid);
       allow delete: if false;
 
-      // Biblioteca: visible para otros usuarios (perfil público: qué está leyendo, valoraciones)
+      // Biblioteca: visible para otros usuarios (perfil público: qué está leyendo, valoraciones).
+      // Estados: LEYENDO, POR_LEER, LEIDO, PAUSADO, ABANDONADO. El campo nextUp marca la próxima lectura.
       match /library/{id} {
         allow read: if signedIn();
         allow write: if isMe(uid);

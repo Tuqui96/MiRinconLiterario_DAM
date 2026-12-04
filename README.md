@@ -15,6 +15,18 @@ lecturas, citas y notas, valoraciones, estadísticas, comunidad, lecturas conjun
    Sin clave la API funciona con cuota limitada.
 5. Abre en Android Studio, sincroniza Gradle y ejecuta en un emulador (API 26+).
 
+## Ficha del libro y pantalla de inicio
+
+- **Fila superior de la ficha:** `Estado | Inicio | Fin | ?`. El desplegable de Estado ofrece Leyendo, TBR (Por leer),
+  Leído, Pausado y Abandonado; Inicio y Fin abren un selector de fecha (Fin se completa sola al terminar el libro) y el
+  `?` permite elegir el formato (Físico, Digital, Audiolibro). Un libro en TBR puede marcarse como **próxima lectura**.
+- **Citas y notas:** se muestran como post-its en la propia ficha; se crean, editan y borran desde ahí.
+- **Editar datos del libro** (lápiz): título, autores, total de páginas o duración y colección (se añade el libro a una
+  colección existente o se crea una nueva). Los cambios afectan solo a la biblioteca de cada persona.
+- **Información del libro** (icono ℹ): ISBN y año de publicación.
+- **Inicio:** "Leyendo ahora" y "Tu recorrido" (última lectura, lecturas actuales en carrusel y próxima lectura).
+- La barra de navegación inferior está disponible en todas las pantallas tras iniciar sesión.
+
 ## Importar libros desde un CSV
 
 En **Perfil → Importar libros** se puede subir un CSV (exportado de Goodreads o StoryGraph, o una hoja de Excel/Sheets
@@ -42,13 +54,13 @@ Sin `google-services.json` la app compila, pero al abrirla muestra un aviso de q
 
 ```
 data/model        data classes y enums de Firestore
-data/remote       Retrofit: GoogleBooksApi + DTO + mapper
+data/remote       Retrofit: GoogleBooksApi y OpenLibraryApi + DTO + mapper
 data/repository   Auth, User, Book, Library, Quote/Collection, Review, Notification, BuddyRead, Group
-ui/theme          colores, tipografía, tema
+ui/theme          colores (lavanda y gris suave), tipografía sans-serif, formas, tema claro y oscuro
 ui/navigation     rutas, NavGraph, MainViewModel (notificaciones en tiempo real)
 ui/components     portada, estrellas, progreso, tarjeta de opinión, gráficos (Vico)…
 ui/screens        auth, home, library, book, search, collections, authors, stats, profile,
-                  community, buddyread, groups, notifications, quotes
+                  community, buddyread, groups, notifications, quotes, importbooks
 util              UiState, formateadores, estadísticas y filtros (puros y testeados), errores
 ```
 

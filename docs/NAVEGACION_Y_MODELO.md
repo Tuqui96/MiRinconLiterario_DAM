@@ -41,6 +41,10 @@ flowchart TD
     Notifications --> User
 ```
 
+La barra inferior (Inicio, Biblioteca, Buscar, Comunidad, Perfil) se muestra en todas las pantallas una vez iniciada
+la sesión; solo se oculta en Splash, Login, Registro y recuperar contraseña. Desde la ficha del libro, "Citas y notas"
+se ve como post-its en la propia ficha, y la pantalla completa (`Quotes`) se abre con "Ver todos" o desde el Perfil.
+
 ## Modelo lógico en Firestore (cambios respecto al borrador del plan)
 
 El modelo es el del diseño inicial del proyecto, con estos ajustes de implementación:
@@ -48,6 +52,11 @@ El modelo es el del diseño inicial del proyecto, con estos ajustes de implement
 - `users/{uid}`: no se guarda el correo (es dato personal y el perfil es legible por otros usuarios); está en Firebase Auth.
 - `users/{uid}/library/{bookId}`: el id del documento es el `bookId` (un libro, una entrada) y se guardan copias de
   `title`, `authorIds`, `authorNames`, `genreIds`, `coverUrl`, `totalPages` para pintar la biblioteca sin leer el catálogo.
+- `users/{uid}/library/{bookId}`: `status` toma los valores `LEYENDO`, `POR_LEER`, `LEIDO`, `PAUSADO` y `ABANDONADO`;
+  `nextUp` (booleano) marca la próxima lectura (solo una, y solo en `POR_LEER`). El título, los autores, la portada y el
+  total pueden editarse en la copia del usuario sin afectar al catálogo.
+- `users/{uid}/readings/{id}`: `status` incluye `PAUSADO` (lectura abierta con su progreso y sin fecha de fin); se
+  reutiliza al volver a Leyendo.
 - `users/{uid}/readings/{id}`: además guarda `title`, `authorNames`, `genreIds`, `coverUrl` para las estadísticas.
 - `reviews/{uid_bookId}`: una opinión por usuario y libro; `likedBy[]` evita duplicar "me gusta"; `replies/{id}` subcolección.
 - `books/{id}`: añade `authorNames[]` (desnormalizado) junto a `authorIds[]`.

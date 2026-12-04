@@ -10,7 +10,7 @@ package com.example.mirinconliterario.data.model
 import com.google.firebase.firestore.DocumentId
 
 /** Estado de un libro dentro de la biblioteca personal. */
-enum class EstadoLectura { LEYENDO, POR_LEER, LEIDO, ABANDONADO }
+enum class EstadoLectura { LEYENDO, POR_LEER, LEIDO, PAUSADO, ABANDONADO }
 
 /** Formato en el que se lee un libro. */
 enum class Formato { FISICO, DIGITAL, AUDIOLIBRO }
@@ -89,7 +89,9 @@ data class UserBook(
     val rating: Double = 0.0,
     val review: String = "",
     val hasSpoilers: Boolean = false,
-    val addedAt: Long = 0L
+    val addedAt: Long = 0L,
+    /** Marcado por la persona como su próxima lectura (solo uno a la vez y solo si está en "Por leer"). */
+    val nextUp: Boolean = false
 )
 
 /** users/{uid}/readings/{readingId}: historial de lecturas (permite relecturas). */

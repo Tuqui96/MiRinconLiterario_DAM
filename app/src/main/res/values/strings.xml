@@ -90,6 +90,11 @@
     <string name="nothing_reading">No estás leyendo nada ahora mismo.</string>
     <string name="find_book">Buscar un libro</string>
     <string name="up_next">Próximas lecturas</string>
+    <string name="journey_title">Tu recorrido</string>
+    <string name="journey_last">Última lectura</string>
+    <string name="journey_current">Leyendo ahora</string>
+    <string name="journey_next">Próxima lectura</string>
+    <string name="journey_none">Sin libro</string>
 
     <!-- Búsqueda -->
     <string name="search_title">Buscar libros</string>
@@ -113,6 +118,26 @@
     <string name="status_to_read">Por leer</string>
     <string name="status_read">Leídos</string>
     <string name="status_abandoned">Abandonados</string>
+    <string name="status_paused">Pausados</string>
+    <string name="status_read_single">Leído</string>
+    <string name="status_paused_single">Pausado</string>
+    <string name="status_abandoned_single">Abandonado</string>
+    <string name="status_tbr">TBR</string>
+    <string name="status_tbr_menu">TBR (Por leer)</string>
+    <string name="postits_title">Citas y notas</string>
+    <string name="collection_field">Colección</string>
+    <string name="collection_member_of">Ya está en: %1$s</string>
+    <string name="collection_will_create">Se creará la colección «%1$s»</string>
+    <string name="postits_see_all">Ver todos</string>
+    <string name="edit_postit">Editar post-it</string>
+    <string name="book_info">Información del libro</string>
+    <string name="isbn_unknown">Sin ISBN</string>
+    <string name="published_year">Año de publicación: %1$d</string>
+    <string name="row_start">Inicio</string>
+    <string name="row_end">Fin</string>
+    <string name="row_format_help">Formato</string>
+    <string name="mark_next_read">Marcar como próxima lectura</string>
+    <string name="unmark_next_read">Quitar de próxima lectura</string>
     <string name="format_physical">Físico</string>
     <string name="format_digital">Digital</string>
     <string name="format_audio">Audiolibro</string>

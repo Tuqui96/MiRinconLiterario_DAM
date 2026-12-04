@@ -67,8 +67,10 @@ object StatsCalculator {
         val formats = done.groupingBy { it.format }.eachCount().toList()
 
         val readIds = library.filter { it.status == EstadoLectura.LEIDO }.map { it.bookId }.toSet()
+        // Solo cuentan los libros que siguen en la biblioteca (una colección puede guardar referencias viejas)
         val colProgress = collections.map { c ->
-            CollectionProgress(c.name, c.bookIds.count { it in readIds }, c.bookIds.size)
+            val existing = c.bookIds.distinct().filter { it in byBook }
+            CollectionProgress(c.name, existing.count { it in readIds }, existing.size)
         }
 
         return ReadingStats(

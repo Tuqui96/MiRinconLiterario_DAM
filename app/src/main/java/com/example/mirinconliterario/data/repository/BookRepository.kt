@@ -41,12 +41,27 @@ class BookRepository(private val db: FirebaseFirestore, private val searchServic
                 .get().await().toObjects(Book::class.java).firstOrNull()
             if (existing != null) return if (field == "openLibraryId") refreshFromEdition(existing, book) else existing
         }
+        // Mismo libro desde otra fuente o añadido a mano: se reconoce por ISBN o por título + primer autor
+        findDuplicate(book)?.let { return it }
         val ref = db.collection("books").document()
         ref.set(book).await()
         book.authorIds.zip(book.authorNames).forEach { (id, name) ->
             db.collection("authors").document(id).set(mapOf("name" to name), SetOptions.merge()).await()
         }
         return book.copy(id = ref.id)
+    }
+
+    /** Busca en el catálogo un libro que sea el mismo: igual ISBN o igual título (sin tildes) y primer autor. */
+    private suspend fun findDuplicate(book: Book): Book? {
+        if (book.isbn.isNotBlank()) {
+            val byIsbn = db.collection("books").whereEqualTo("isbn", book.isbn).limit(1)
+                .get().await().toObjects(Book::class.java).firstOrNull()
+            if (byIsbn != null) return byIsbn
+        }
+        val authorId = book.authorIds.firstOrNull() ?: return null
+        val key = book.title.slug()
+        return db.collection("books").whereArrayContains("authorIds", authorId).get().await()
+            .toObjects(Book::class.java).firstOrNull { it.title.slug() == key }
     }
 
     /**

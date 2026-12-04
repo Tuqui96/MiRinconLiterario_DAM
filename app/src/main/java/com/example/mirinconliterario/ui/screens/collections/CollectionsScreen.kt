@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
@@ -53,6 +55,7 @@ import com.example.mirinconliterario.ui.components.ChipRow
 import com.example.mirinconliterario.ui.components.EmptyState
 import com.example.mirinconliterario.ui.components.ProgressBar
 import com.example.mirinconliterario.ui.components.label
+import com.example.mirinconliterario.util.slug
 
 @Composable
 fun CollectionsScreen(onBack: () -> Unit, onOpenCollection: (String) -> Unit, vm: CollectionsViewModel = viewModel()) {
@@ -67,8 +70,8 @@ fun CollectionsScreen(onBack: () -> Unit, onOpenCollection: (String) -> Unit, vm
                     Card(Modifier.fillMaxWidth().clickable { onOpenCollection(c.id) }) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(c.name, style = MaterialTheme.typography.titleMedium)
-                            Text("${c.type.label()} · " + stringResource(R.string.collection_progress, ui.readCount(c), c.bookIds.size))
-                            ProgressBar(if (c.bookIds.isEmpty()) 0f else ui.readCount(c).toFloat() / c.bookIds.size)
+                            Text("${c.type.label()} · " + stringResource(R.string.collection_progress, ui.readCount(c), ui.totalOf(c)))
+                            ProgressBar(if (ui.totalOf(c) == 0) 0f else ui.readCount(c).toFloat() / ui.totalOf(c))
                         }
                     }
                 }
@@ -110,8 +113,8 @@ fun CollectionDetailScreen(id: String, onBack: () -> Unit, onOpenBook: (String) 
         })
         if (c == null) return@Column
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.collection_progress, ui.readCount(c), c.bookIds.size), style = MaterialTheme.typography.titleMedium)
-            ProgressBar(if (c.bookIds.isEmpty()) 0f else ui.readCount(c).toFloat() / c.bookIds.size)
+            Text(stringResource(R.string.collection_progress, ui.readCount(c), ui.totalOf(c)), style = MaterialTheme.typography.titleMedium)
+            ProgressBar(if (ui.totalOf(c) == 0) 0f else ui.readCount(c).toFloat() / ui.totalOf(c))
         }
         val books = ui.booksOf(c)
         if (books.isEmpty()) EmptyState(stringResource(R.string.collection_empty))
@@ -136,13 +139,31 @@ fun CollectionDetailScreen(id: String, onBack: () -> Unit, onOpenBook: (String) 
     }
 
     if (adding && c != null) {
+        var query by remember { mutableStateOf("") }
+        // Libros que aún no están en la colección y coinciden con el texto (sin distinguir tildes ni mayúsculas)
+        val q = query.slug()
+        val candidates = ui.library.filter { b ->
+            b.bookId !in c.bookIds &&
+                (q.isEmpty() || b.title.slug().contains(q) || b.authorNames.any { it.slug().contains(q) })
+        }
         AlertDialog(
             onDismissRequest = { adding = false },
             title = { Text(stringResource(R.string.add_book)) },
             text = {
-                LazyColumn {
-                    items(ui.library.filter { it.bookId !in c.bookIds }, key = { it.id }) { b ->
-                        TextButton({ vm.addBook(c, b.bookId); adding = false }) { Text(b.title, maxLines = 1) }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.search_library)) },
+                        leadingIcon = { Icon(Icons.Filled.Search, null) },
+                        trailingIcon = {
+                            if (query.isNotEmpty()) IconButton({ query = "" }) { Icon(Icons.Filled.Close, stringResource(R.string.remove)) }
+                        }
+                    )
+                    if (candidates.isEmpty()) Text(stringResource(R.string.search_empty))
+                    LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                        items(candidates, key = { it.id }) { b ->
+                            TextButton({ vm.addBook(c, b.bookId); adding = false }) { Text(b.title, maxLines = 1) }
+                        }
                     }
                 }
             },

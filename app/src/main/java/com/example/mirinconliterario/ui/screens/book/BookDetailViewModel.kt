@@ -16,7 +16,13 @@ import com.example.mirinconliterario.data.model.EstadoLectura
 import com.example.mirinconliterario.data.model.Formato
 import com.example.mirinconliterario.data.model.Genre
 import com.example.mirinconliterario.data.model.Reading
+import com.example.mirinconliterario.data.model.Quote
 import com.example.mirinconliterario.data.model.Review
+import com.example.mirinconliterario.data.model.TipoColeccion
+import com.example.mirinconliterario.data.model.TipoNota
+import com.example.mirinconliterario.util.slug
+import com.example.mirinconliterario.data.repository.QuoteRepository
+import kotlinx.coroutines.flow.map
 import com.example.mirinconliterario.data.model.UserBook
 import com.example.mirinconliterario.data.repository.BookRepository
 import com.example.mirinconliterario.data.repository.CollectionRepository
@@ -43,8 +49,14 @@ data class BookDetailUi(
     val reviews: List<Review> = emptyList(),
     val collections: List<BookCollection> = emptyList()
 ) {
-    /** Lectura en curso (si la hay). */
-    val activeReading: Reading? get() = readings.firstOrNull { it.status == EstadoLectura.LEYENDO }
+    /** Lectura abierta: en curso o en pausa (si la hay). */
+    val activeReading: Reading? get() {
+        val s = userBook?.status
+        if (s != EstadoLectura.LEYENDO && s != EstadoLectura.PAUSADO) return null   // en TBR, leído... no hay lectura en curso
+        return readings.firstOrNull { it.status == EstadoLectura.LEYENDO || it.status == EstadoLectura.PAUSADO }
+    }
+    /** Lectura a la que se refieren las fechas de la fila superior: la abierta o, si no, la más reciente. */
+    val dateReading: Reading? get() = activeReading ?: readings.firstOrNull()
     val myReview: Review? get() = reviews.firstOrNull { it.uid == Session.uid }
 }
 
@@ -53,10 +65,16 @@ class BookDetailViewModel(
     private val books: BookRepository = Graph.bookRepository,
     private val library: LibraryRepository = Graph.libraryRepository,
     private val reviewsRepo: ReviewRepository = Graph.reviewRepository,
-    private val collectionsRepo: CollectionRepository = Graph.collectionRepository
+    private val collectionsRepo: CollectionRepository = Graph.collectionRepository,
+    private val quotesRepo: QuoteRepository = Graph.quoteRepository
 ) : ViewModel() {
 
     private val uid = Session.uid
+
+    /** Citas y notas de este libro (se muestran como post-its), de la más antigua a la más reciente. */
+    val quotes: StateFlow<List<Quote>> = quotesRepo.observeQuotes(uid)
+        .map { list -> list.filter { it.bookId == bookId }.sortedBy { it.createdAt } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val ui: StateFlow<BookDetailUi> = combine(
         books.observeBook(bookId),
@@ -103,6 +121,8 @@ class BookDetailViewModel(
         val ub = ui.value.userBook ?: return
         if (ub.status != status) act { library.changeStatus(uid, ub, status) }
     }
+
+    fun setNextUp(value: Boolean) = act { library.setNextUp(uid, bookId, value) }
 
     fun changeFormat(format: Formato) {
         val ub = ui.value.userBook ?: return
@@ -211,8 +231,36 @@ class BookDetailViewModel(
         act { library.updateCover(uid, bookId, url) }
     }
 
+    fun addQuote(type: TipoNota, text: String, location: String) {
+        val ub = ui.value.userBook ?: return
+        if (text.isBlank()) return
+        act {
+            quotesRepo.add(uid, Quote(bookId = bookId, bookTitle = ub.title, type = type,
+                text = text.trim(), location = location.trim()))
+        }
+    }
+
+    fun updateQuote(q: Quote, type: TipoNota, text: String, location: String) {
+        if (text.isBlank()) return
+        act { quotesRepo.update(uid, q.id, type, text.trim(), location.trim()) }
+    }
+
+    fun deleteQuote(q: Quote) = act { quotesRepo.delete(uid, q.id) }
+
     fun addToCollection(c: BookCollection) {
         if (bookId in c.bookIds) return
         act { collectionsRepo.setBooks(uid, c.id, c.bookIds + bookId) }
+    }
+
+    /**
+     * Añade el libro a la colección con ese nombre. Si no existe ninguna con ese nombre (sin distinguir tildes
+     * ni mayúsculas), se crea una nueva ya con este libro dentro.
+     */
+    fun assignToCollection(name: String) {
+        val clean = name.trim()
+        if (clean.isEmpty()) return
+        val existing = ui.value.collections.firstOrNull { it.name.slug() == clean.slug() }
+        if (existing != null) addToCollection(existing)
+        else act { collectionsRepo.create(uid, BookCollection(name = clean, type = TipoColeccion.SAGA, bookIds = listOf(bookId))) }
     }
 }

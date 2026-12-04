@@ -58,10 +58,10 @@ import com.example.mirinconliterario.util.UiState
 /** Portada de libro con marcador cuando no hay imagen. */
 @Composable
 fun BookCover(url: String, modifier: Modifier = Modifier, width: Dp = 64.dp) {
-    val shape = RoundedCornerShape(6.dp)
+    val shape = RoundedCornerShape(10.dp)
     Box(
         modifier = modifier.width(width).height3x2(width).clip(shape)
-            .background(MaterialTheme.colorScheme.secondaryContainer),
+            .background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center
     ) {
         // Las portadas subidas desde la galería se guardan como data URI; el resto son enlaces https
@@ -69,7 +69,7 @@ fun BookCover(url: String, modifier: Modifier = Modifier, width: Dp = 64.dp) {
         when {
             uploaded != null -> Image(uploaded, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             url.isBlank() || CoverUtils.isDataUri(url) ->
-                Icon(Icons.Filled.Book, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                Icon(Icons.Filled.Book, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
             else -> AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize())
         }

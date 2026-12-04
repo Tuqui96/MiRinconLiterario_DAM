@@ -19,7 +19,7 @@ Para las pruebas sociales usa dos emuladores o dos cuentas.
 | P12 | Audiolibro | Formato Audiolibro, progreso 1:30 de 5:00 | Barra al 30 % | |
 | P13 | Releer | Libro leído → Releer | Nueva entrada en el historial | |
 | P14 | Valoración | 4,5 estrellas + opinión con spoiler | En la ficha de otro usuario se ve oculta hasta "Mostrar" | |
-| P15 | Citas y notas | Añadir cita y nota | Aparecen en la lista; no las ve otro usuario | |
+| P15 | Citas y notas | En la ficha, pulsar el post-it "+" y añadir una cita y una nota; editar una y borrar otra | Aparecen como post-its; los cambios se guardan; "Ver todos" las lista; no las ve otro usuario | |
 | P16 | Colecciones | Crear saga, añadir 3 libros, marcar 1 leído | Progreso "1 de 3 leídos"; ordenar con flechas | |
 | P17 | Filtros | Filtrar por género/formato/autor y ordenar | La lista cambia en consecuencia | |
 | P18 | Estadísticas | Terminar libros en distintos meses | Gráficos y KPI coherentes | |
@@ -36,3 +36,11 @@ Para las pruebas sociales usa dos emuladores o dos cuentas.
 | P29 | Importar CSV: importación | Pulsar "Importar a mi biblioteca" con el ejemplo | Resumen: 5 importados y 1 omitido (Don Quijote, si ya lo tenías); los leídos aparecen en Leídos con su fecha y valoración | |
 | P30 | Importar CSV: errores | Elegir un CSV sin columna de título / un archivo vacío | Mensaje de error claro y opción de elegir otro archivo | |
 | P31 | Importar CSV: repetir | Importar el mismo archivo dos veces | La segunda vez todos se omiten y no se duplica nada | |
+| P32 | Estado Pausado | Libro en Leyendo con progreso → Estado: Pausado; luego Estado: Leyendo | En Pausado aparece en la pestaña Pausados y no en "Leyendo ahora" de Inicio; al reanudar conserva el progreso | |
+| P33 | Próxima lectura | Libro en TBR → Estado → "Marcar como próxima lectura"; marcar otro | Solo el último marcado aparece en "Tu recorrido"; si el libro sale de TBR, la marca se quita | |
+| P34 | Fila Estado / Inicio / Fin / ? | Cambiar estado, elegir fechas de inicio y fin (fin antes que inicio) y cambiar formato con `?` | Los cambios se guardan; la fecha de fin anterior a la de inicio da error; el formato cambia entre páginas y duración | |
+| P35 | Editar datos y colección | Lápiz → cambiar título, autores y páginas → escribir un nombre de colección nuevo → Guardar | Los datos cambian solo en tu biblioteca; se crea la colección con el libro; si el nombre existe, se añade a ella | |
+| P36 | Inicio: carrusel | Tener dos libros en Leyendo | "Tu recorrido" muestra los dos deslizando, con puntos indicadores | |
+| P37 | Barra inferior | Abrir ficha de libro, autor, colección y estadísticas | La barra Inicio / Biblioteca / Buscar / Comunidad / Perfil se ve en todas; no en Login ni Registro | |
+| P38 | Ficha de autor | Abrir un autor con varios libros, alguno con "(Serie, #n)" en el título | Cada libro sale una sola vez y sin el sufijo | |
+| P39 | Información del libro | Pulsar el icono ℹ de la ficha | Se ven título, ISBN y año; la ficha no muestra ni ISBN ni año | |

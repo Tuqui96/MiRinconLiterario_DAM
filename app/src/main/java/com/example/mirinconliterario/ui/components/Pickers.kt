@@ -28,9 +28,27 @@ fun EstadoLectura.label(): String = stringResource(
         EstadoLectura.LEYENDO -> R.string.status_reading
         EstadoLectura.POR_LEER -> R.string.status_to_read
         EstadoLectura.LEIDO -> R.string.status_read
+        EstadoLectura.PAUSADO -> R.string.status_paused
         EstadoLectura.ABANDONADO -> R.string.status_abandoned
     }
 )
+
+/** Nombre del estado en singular, para el desplegable de la ficha del libro ("Leído", "TBR (Por leer)"...). */
+@Composable
+fun EstadoLectura.menuLabel(): String = stringResource(
+    when (this) {
+        EstadoLectura.LEYENDO -> R.string.status_reading
+        EstadoLectura.POR_LEER -> R.string.status_tbr_menu
+        EstadoLectura.LEIDO -> R.string.status_read_single
+        EstadoLectura.PAUSADO -> R.string.status_paused_single
+        EstadoLectura.ABANDONADO -> R.string.status_abandoned_single
+    }
+)
+
+/** Nombre corto del estado para la casilla "Estado" de la ficha ("TBR" en lugar de "Por leer"). */
+@Composable
+fun EstadoLectura.shortLabel(): String =
+    if (this == EstadoLectura.POR_LEER) stringResource(R.string.status_tbr) else menuLabel()
 
 @Composable
 fun Formato.label(): String = stringResource(

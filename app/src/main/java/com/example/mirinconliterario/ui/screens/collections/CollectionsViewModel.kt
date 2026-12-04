@@ -28,12 +28,15 @@ data class CollectionsUi(
 ) {
     fun readCount(c: BookCollection): Int {
         val read = library.filter { it.status == EstadoLectura.LEIDO }.map { it.bookId }.toSet()
-        return c.bookIds.count { it in read }
+        return booksOf(c).count { it.bookId in read }
     }
+    /** Libros de la colección que siguen en la biblioteca (se ignoran referencias viejas y repetidas). */
     fun booksOf(c: BookCollection): List<UserBook> {
         val byId = library.associateBy { it.bookId }
-        return c.bookIds.mapNotNull { byId[it] }
+        return c.bookIds.distinct().mapNotNull { byId[it] }
     }
+    /** Total real de la colección: solo cuenta los libros que existen en la biblioteca. */
+    fun totalOf(c: BookCollection): Int = booksOf(c).size
 }
 
 class CollectionsViewModel(

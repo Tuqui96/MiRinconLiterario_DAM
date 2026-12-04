@@ -43,12 +43,17 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.mirinconliterario.R
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.example.mirinconliterario.data.model.BookCollection
 import com.example.mirinconliterario.data.model.EstadoLectura
+import com.example.mirinconliterario.util.slug
 import com.example.mirinconliterario.data.model.Formato
 import com.example.mirinconliterario.data.model.Reading
 import com.example.mirinconliterario.data.repository.Session
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import com.example.mirinconliterario.ui.components.AppTopBar
@@ -82,6 +87,7 @@ fun BookDetailScreen(
     val message by vm.message.collectAsStateWithLifecycle()
     val removed by vm.removed.collectAsStateWithLifecycle()
     val genres by vm.genres.collectAsStateWithLifecycle()
+    val quotes by vm.quotes.collectAsStateWithLifecycle()
     val myUid = Session.uid
 
     var dialog by remember { mutableStateOf<String?>(null) }  // progress, dates, genres, collection, delete
@@ -91,6 +97,9 @@ fun BookDetailScreen(
         // Si la persona editó el título en su biblioteca, se ve el suyo; si no, el del catálogo
         val shownTitle = ui.userBook?.title?.takeIf { it.isNotBlank() } ?: ui.book?.title ?: stringResource(R.string.book)
         AppTopBar(shownTitle, onBack, actions = {
+            if (ui.book != null) IconButton({ dialog = "info" }) {
+                Icon(Icons.Filled.Info, stringResource(R.string.book_info))
+            }
             if (ui.userBook != null) IconButton({ dialog = "names" }) {
                 Icon(Icons.Filled.Edit, stringResource(R.string.edit_names))
             }
@@ -103,6 +112,18 @@ fun BookDetailScreen(
         val ub = ui.userBook
         LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (ub != null) item {
+                // Estado | Inicio | Fin | ? (formato), encima de la portada
+                val dr = ui.dateReading
+                BookStatusRow(
+                    status = ub.status, format = ub.format, startDate = dr?.startDate ?: 0L, endDate = dr?.endDate ?: 0L,
+                    hasReading = dr != null, nextUp = ub.nextUp,
+                    onStatus = { vm.changeStatus(it) }, onToggleNext = { vm.setNextUp(!ub.nextUp) },
+                    onFormat = { vm.changeFormat(it) },
+                    onStart = { d -> dr?.let { vm.saveDates(it, d, it.endDate) } },
+                    onEnd = { d -> dr?.let { vm.saveDates(it, it.startDate, d) } }
+                )
+            }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     // Si la persona cambió la portada, se ve la suya; si no, la del catálogo
@@ -115,14 +136,13 @@ fun BookDetailScreen(
                         authorNames.forEachIndexed { i, name ->
                             TextButton(onClick = { authorIds.getOrNull(i)?.let(onOpenAuthor) }) { Text(name) }
                         }
+                        // El año y el ISBN no se muestran aquí: están en la ventana de información y en la de edición
                         val meta = listOfNotNull(
-                            book.publishedYear.takeIf { it > 0 }?.toString(),
                             // Si la persona corrigió el total en su biblioteca, se ve el suyo; si no, el del catálogo
                             (ub?.totalPages?.takeIf { it > 0 } ?: book.pages).takeIf { it > 0 }
                                 ?.let { stringResource(R.string.pages_count, it) },
                             (ub?.totalMinutes?.takeIf { it > 0 } ?: book.audioMinutes).takeIf { it > 0 }
-                                ?.let { stringResource(R.string.audiobook_duration, it.toHoursMinutes()) },
-                            book.isbn.takeIf { it.isNotBlank() }
+                                ?.let { stringResource(R.string.audiobook_duration, it.toHoursMinutes()) }
                         ).joinToString(" · ")
                         if (meta.isNotBlank()) Text(meta, color = MaterialTheme.colorScheme.onSurfaceVariant)                    }
                 }
@@ -149,16 +169,6 @@ fun BookDetailScreen(
             if (ub == null) {
                 item { AddToLibraryCard { s, f -> vm.addToLibrary(s, f) } }
             } else {
-                item {
-                    Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.status), style = MaterialTheme.typography.labelLarge)
-                            StatusChips(ub.status, { vm.changeStatus(it) })
-                            Text(stringResource(R.string.format), style = MaterialTheme.typography.labelLarge)
-                            FormatChips(ub.format, { vm.changeFormat(it) })
-                        }
-                    }
-                }
                 ui.activeReading?.let { r ->
                     item {
                         Card(Modifier.fillMaxWidth()) {
@@ -171,19 +181,15 @@ fun BookDetailScreen(
                         }
                     }
                 }
+                // Citas y notas como post-its (la lista completa sigue en "Ver todos")
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton({ onOpenQuotes(book.id) }) { Text(stringResource(R.string.quotes_notes)) }
-                        OutlinedButton({ onNewBuddyRead(book.id) }) { Text(stringResource(R.string.buddy_read)) }
-                    }
+                    PostItSection(quotes, vm::addQuote, vm::updateQuote, vm::deleteQuote, onSeeAll = { onOpenQuotes(book.id) })
                 }
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton({ dialog = "collection" }) { Text(stringResource(R.string.add_to_collection)) }
-                        if (ub.status == EstadoLectura.LEIDO) {
-                            OutlinedButton({ vm.reread() }) { Text(stringResource(R.string.reread)) }
-                        }
-                    }
+                    OutlinedButton({ onNewBuddyRead(book.id) }) { Text(stringResource(R.string.buddy_read)) }
+                }
+                if (ub.status == EstadoLectura.LEIDO) item {
+                    OutlinedButton({ vm.reread() }) { Text(stringResource(R.string.reread)) }
                 }
                 item { RatingSection(ub.rating, ub.review, ub.hasSpoilers, vm::saveReview, vm::deleteReview) }
 
@@ -221,6 +227,20 @@ fun BookDetailScreen(
     }
 
     when (dialog) {
+        "info" -> ui.book?.let { b ->
+            AlertDialog(
+                onDismissRequest = { dialog = null },
+                title = { Text(stringResource(R.string.book_info)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(ui.userBook?.title?.takeIf { it.isNotBlank() } ?: b.title, style = MaterialTheme.typography.titleMedium)
+                        Text("${stringResource(R.string.isbn)}: " + b.isbn.ifBlank { stringResource(R.string.isbn_unknown) })
+                        if (b.publishedYear > 0) Text(stringResource(R.string.published_year, b.publishedYear))
+                    }
+                },
+                confirmButton = { TextButton({ dialog = null }) { Text(stringResource(R.string.close)) } }
+            )
+        }
         "names" -> ui.userBook?.let { ub ->
             val audio = ub.format == Formato.AUDIOLIBRO
             // Valor actual: el de la biblioteca de la persona o, si no lo tiene, el del catálogo
@@ -230,7 +250,9 @@ fun BookDetailScreen(
                 title = ub.title.ifBlank { ui.book?.title.orEmpty() },
                 authors = ub.authorNames.ifEmpty { ui.book?.authorNames.orEmpty() }.joinToString(", "),
                 audio = audio, total = total,
-                onDismiss = { dialog = null }, onSave = { t, a, n -> vm.saveDetails(t, a, n) }
+                collections = ui.collections, bookId = bookId,
+                onDismiss = { dialog = null },
+                onSave = { t, a, n, c -> vm.saveDetails(t, a, n); vm.assignToCollection(c) }
             )
         }
         "cover" -> ui.book?.let { b ->
@@ -246,19 +268,6 @@ fun BookDetailScreen(
         }
         "genres" -> GenresDialog(genres.map { it.id to it.name }, ui.userBook?.genreIds ?: ui.book?.genreIds.orEmpty(),
             { dialog = null }) { vm.saveGenres(it) }
-        "collection" -> AlertDialog(
-            onDismissRequest = { dialog = null },
-            title = { Text(stringResource(R.string.add_to_collection)) },
-            text = {
-                Column {
-                    if (ui.collections.isEmpty()) Text(stringResource(R.string.no_collections))
-                    ui.collections.forEach { c ->
-                        TextButton({ vm.addToCollection(c); dialog = null }) { Text(c.name) }
-                    }
-                }
-            },
-            confirmButton = { TextButton({ dialog = null }) { Text(stringResource(R.string.close)) } }
-        )
         "delete" -> AlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text(stringResource(R.string.remove_from_library)) },
@@ -271,21 +280,27 @@ fun BookDetailScreen(
 
 /**
  * Edita título, autores y total de páginas (o duración, si es audiolibro) del libro en la biblioteca de la persona
- * (el catálogo compartido no se toca).
+ * (el catálogo compartido no se toca). También permite añadir el libro a una colección: se busca entre las ya
+ * creadas y, si no existe ninguna con ese nombre, se crea una nueva al guardar.
  */
 @Composable
 private fun EditBookDialog(
     title: String, authors: String, audio: Boolean, total: String,
-    onDismiss: () -> Unit, onSave: (String, String, String) -> Unit
+    collections: List<BookCollection>, bookId: String,
+    onDismiss: () -> Unit, onSave: (String, String, String, String) -> Unit
 ) {
     var t by remember { mutableStateOf(title) }
     var a by remember { mutableStateOf(authors) }
     var n by remember { mutableStateOf(total) }
+    var collection by remember { mutableStateOf("") }
+
+    val memberOf = collections.filter { bookId in it.bookIds }.joinToString(", ") { it.name }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.edit_names)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(t, { t = it }, label = { Text(stringResource(R.string.book_title)) }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(a, { a = it }, label = { Text(stringResource(R.string.authors_comma)) }, modifier = Modifier.fillMaxWidth())
                 // En audiolibros se edita la duración (hh:mm o hh:mm:ss); en el resto, el número de páginas
@@ -296,10 +311,20 @@ private fun EditBookDialog(
                 )
                 Text(stringResource(R.string.edit_names_note), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                // Colección: se escribe el nombre; si ya existe se añade el libro a ella y, si no, se crea al guardar
+                OutlinedTextField(
+                    collection, { collection = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.collection_field)) }
+                )
+                if (memberOf.isNotEmpty()) {
+                    Text(stringResource(R.string.collection_member_of, memberOf), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         },
         confirmButton = {
-            TextButton({ onSave(t, a, n); onDismiss() }, enabled = t.isNotBlank()) { Text(stringResource(R.string.save)) }
+            TextButton({ onSave(t, a, n, collection); onDismiss() }, enabled = t.isNotBlank()) { Text(stringResource(R.string.save)) }
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } }
     )

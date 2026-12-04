@@ -8,6 +8,7 @@ package com.example.mirinconliterario.data.repository
 
 import com.example.mirinconliterario.data.model.BookCollection
 import com.example.mirinconliterario.data.model.Quote
+import com.example.mirinconliterario.data.model.TipoNota
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.tasks.await
@@ -19,6 +20,11 @@ class QuoteRepository(private val db: FirebaseFirestore) {
 
     suspend fun add(uid: String, quote: Quote) {
         col(uid).add(quote.copy(createdAt = System.currentTimeMillis())).await()
+    }
+
+    /** Edita el tipo, el texto y la página/ubicación de una cita o nota ya guardada. */
+    suspend fun update(uid: String, quoteId: String, type: TipoNota, text: String, location: String) {
+        col(uid).document(quoteId).update(mapOf("type" to type, "text" to text, "location" to location)).await()
     }
 
     suspend fun delete(uid: String, quoteId: String) {

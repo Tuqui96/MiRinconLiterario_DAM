@@ -18,6 +18,9 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.tasks.await
 
+/** Estados de una lectura que sigue abierta (sin terminar ni abandonar). Se guardan como texto en Firestore. */
+private val ACTIVE_STATUSES = listOf(EstadoLectura.LEYENDO.name, EstadoLectura.PAUSADO.name)
+
 class LibraryRepository(private val db: FirebaseFirestore) {
 
     private fun library(uid: String) = db.collection("users").document(uid).collection("library")
@@ -84,14 +87,28 @@ class LibraryRepository(private val db: FirebaseFirestore) {
 
     /** Cambia el estado y crea/cierra la lectura asociada con sus fechas. */
     suspend fun changeStatus(uid: String, userBook: UserBook, status: EstadoLectura) {
-        library(uid).document(userBook.bookId).update("status", status).await()
+        val data = mutableMapOf<String, Any>("status" to status)
+        // "Próxima lectura" solo tiene sentido mientras el libro está en "Por leer"
+        if (status != EstadoLectura.POR_LEER && userBook.nextUp) data["nextUp"] = false
+        library(uid).document(userBook.bookId).update(data).await()
         applyStatusSideEffects(uid, userBook.bookId, status, userBook.format, userBook)
+    }
+
+    /** Marca (o desmarca) un libro como próxima lectura. Solo puede haber uno: se quita la marca a los demás. */
+    suspend fun setNextUp(uid: String, bookId: String, nextUp: Boolean) {
+        val batch = db.batch()
+        if (nextUp) {
+            library(uid).whereEqualTo("nextUp", true).get().await().documents
+                .filter { it.id != bookId }.forEach { batch.update(it.reference, "nextUp", false) }
+        }
+        batch.update(library(uid).document(bookId), "nextUp", nextUp)
+        batch.commit().await()
     }
 
     suspend fun changeFormat(uid: String, bookId: String, format: Formato) {
         library(uid).document(bookId).update("format", format).await()
-        // La lectura en curso también cambia de formato (páginas <-> duración del audiolibro)
-        readings(uid).whereEqualTo("bookId", bookId).whereEqualTo("status", EstadoLectura.LEYENDO.name)
+        // La lectura en curso (o en pausa) también cambia de formato (páginas <-> duración del audiolibro)
+        readings(uid).whereEqualTo("bookId", bookId).whereIn("status", ACTIVE_STATUSES)
             .get().await().documents.forEach { it.reference.update("format", format).await() }
     }
 
@@ -99,13 +116,21 @@ class LibraryRepository(private val db: FirebaseFirestore) {
         uid: String, bookId: String, status: EstadoLectura, format: Formato, ub: UserBook? = null
     ) {
         val now = System.currentTimeMillis()
+        // Lectura abierta: en curso o en pausa (conserva el progreso)
         val active = readings(uid).whereEqualTo("bookId", bookId)
-            .whereEqualTo("status", EstadoLectura.LEYENDO.name).get().await()
+            .whereIn("status", ACTIVE_STATUSES).get().await()
             .toObjects(Reading::class.java).firstOrNull()
         val info = ub ?: getUserBook(uid, bookId)
         when (status) {
             EstadoLectura.LEYENDO -> if (active == null) {
                 readings(uid).add(newReading(info, bookId, format, now, 0L, EstadoLectura.LEYENDO)).await()
+            } else if (active.status == EstadoLectura.PAUSADO) {
+                readings(uid).document(active.id).update("status", EstadoLectura.LEYENDO).await()
+            }
+            EstadoLectura.PAUSADO -> if (active == null) {
+                readings(uid).add(newReading(info, bookId, format, now, 0L, EstadoLectura.PAUSADO)).await()
+            } else if (active.status == EstadoLectura.LEYENDO) {
+                readings(uid).document(active.id).update("status", EstadoLectura.PAUSADO).await()
             }
             EstadoLectura.LEIDO -> if (active != null) {
                 val done = if (active.format == Formato.AUDIOLIBRO)
@@ -119,7 +144,11 @@ class LibraryRepository(private val db: FirebaseFirestore) {
                 readings(uid).document(active.id)
                     .update(mapOf("status" to EstadoLectura.ABANDONADO, "endDate" to now)).await()
             }
-            EstadoLectura.POR_LEER -> Unit
+            // Volver a "Por leer": la lectura abierta deja de estar en curso pero se conserva su progreso
+            // (si se vuelve a leer, se reanuda donde se dejó)
+            EstadoLectura.POR_LEER -> if (active != null && active.status == EstadoLectura.LEYENDO) {
+                readings(uid).document(active.id).update("status", EstadoLectura.PAUSADO).await()
+            }
         }
     }
 
