@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
@@ -126,7 +126,9 @@ fun SearchScreen(onOpenBook: (String) -> Unit, vm: SearchViewModel = viewModel()
                 } else if (r.data.isEmpty()) EmptyState(stringResource(R.string.search_empty))
                 else LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(r.data, key = { it.googleId + it.title }) { b ->
+                    // La clave lleva la posición: dos ediciones pueden tener el mismo título
+                    // y, sin googleId (resultados de Open Library), la clave se repetía y la app se cerraba.
+                    itemsIndexed(r.data, key = { i, b -> "$i-${b.googleId}${b.openLibraryId}" }) { _, b ->
                         Row(Modifier.fillMaxWidth().clickable { selected = b }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             BookCover(b.coverUrl)
                             Column(Modifier.weight(1f)) {
