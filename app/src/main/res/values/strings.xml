@@ -9,6 +9,7 @@
     <!-- General -->
     <string name="app_name">Mi Rincón Literario</string>
     <string name="tagline">Tu biblioteca, tus lecturas, tu comunidad</string>
+    <string name="logo_description">Logotipo de Mi Rincón Literario: tu biblioteca, tus lecturas, tu comunidad</string>
     <string name="firebase_missing">Firebase no está configurado. Añade el archivo google-services.json en la carpeta app/ y vuelve a compilar (ver README).</string>
     <string name="back">Volver</string>
     <string name="save">Guardar</string>

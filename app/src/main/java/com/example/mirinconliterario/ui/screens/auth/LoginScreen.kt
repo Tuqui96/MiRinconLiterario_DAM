@@ -6,12 +6,14 @@
  */
 package com.example.mirinconliterario.ui.screens.auth
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,10 +33,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -43,17 +45,20 @@ import com.example.mirinconliterario.ui.components.ErrorText
 import com.example.mirinconliterario.util.UiState
 import kotlinx.coroutines.delay
 
-/** Pantalla de bienvenida: espera un instante y decide si hay sesión. */
+/**
+ * Pantalla de bienvenida: muestra el logotipo, espera un instante y decide si hay sesión.
+ * El logotipo ya incluye el nombre y el lema, así que no se repiten como texto;
+ * la descripción (contentDescription) los lee TalkBack para las personas con discapacidad visual.
+ */
 @Composable
 fun SplashScreen(hasSession: Boolean, onDone: (Boolean) -> Unit) {
     LaunchedEffect(Unit) { delay(1200); onDone(hasSession) }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
-            Text(stringResource(R.string.tagline), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp))
-        }
+        Image(
+            painter = painterResource(R.drawable.logo_mi_rincon),
+            contentDescription = stringResource(R.string.logo_description),
+            modifier = Modifier.size(260.dp)
+        )
     }
 }
 
