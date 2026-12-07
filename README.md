@@ -72,6 +72,3 @@ util              UiState, formateadores, estadísticas y filtros (puros y teste
 ```
 Tabla de pruebas manuales y fichas de operación: carpeta `docs/`.
 
-## Portal web
-Carpeta `web/` (HTML/CSS) lista para Firebase Hosting (`firebase.json`). Sustituye `web/mirinconliterario.apk`
-por el APK firmado y la dirección de contacto antes de publicar.
