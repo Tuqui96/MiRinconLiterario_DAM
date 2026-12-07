@@ -128,7 +128,11 @@ fun GroupDetailScreen(
 
     Column(Modifier.fillMaxSize()) {
         AppTopBar(group?.name.orEmpty(), onBack)
-        if (group == null) return@Column
+        // El grupo se borró o ya no soy miembro (por ejemplo, al abrir una notificación antigua)
+        if (group == null) {
+            if (!ui.loading) EmptyState(stringResource(R.string.group_not_found))
+            return@Column
+        }
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (group.description.isNotBlank()) item { Text(group.description) }
 

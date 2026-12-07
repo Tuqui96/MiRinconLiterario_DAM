@@ -83,6 +83,8 @@ class NewBuddyReadViewModel(
 data class CommentView(val comment: BuddyComment, val visible: Boolean)
 
 data class BuddyDetailUi(
+    /** true hasta la primera respuesta de Firestore; así no se confunde "cargando" con "ya no existe". */
+    val loading: Boolean = true,
     val read: BuddyRead? = null,
     val progress: List<BuddyProgress> = emptyList(),
     val comments: List<CommentView> = emptyList(),
@@ -104,9 +106,11 @@ class BuddyReadDetailViewModel(
     ) { read, progress, comments ->
         val myPage = progress.firstOrNull { it.uid == me }?.currentPage ?: 0
         BuddyDetailUi(
-            read, progress.sortedByDescending { it.currentPage },
-            comments.sortedBy { it.createdAt }.map { CommentView(it, SpoilerGuard.isVisible(it.page, myPage, it.uid == me)) },
-            myPage
+            loading = false,
+            read = read,
+            progress = progress.sortedByDescending { it.currentPage },
+            comments = comments.sortedBy { it.createdAt }.map { CommentView(it, SpoilerGuard.isVisible(it.page, myPage, it.uid == me)) },
+            myPage = myPage
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BuddyDetailUi())
 

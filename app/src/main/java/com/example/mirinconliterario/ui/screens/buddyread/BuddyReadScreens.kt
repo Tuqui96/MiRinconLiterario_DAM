@@ -136,7 +136,11 @@ fun BuddyReadDetailScreen(id: String, onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         AppTopBar(ui.read?.bookTitle.orEmpty(), onBack)
-        val read = ui.read ?: return@Column
+        // La lectura conjunta se borró o ya no participo (por ejemplo, al abrir una notificación antigua)
+        val read = ui.read ?: run {
+            if (!ui.loading) EmptyState(stringResource(R.string.buddy_not_found))
+            return@Column
+        }
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

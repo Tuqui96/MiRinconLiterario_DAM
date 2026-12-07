@@ -225,6 +225,7 @@
     <string name="new_collection">Nueva colección</string>
     <string name="collection_progress">%1$d de %2$d leídos</string>
     <string name="collection_empty">Esta colección aún no tiene libros.</string>
+    <string name="collection_not_found">Esta colección ya no existe.</string>
     <string name="collection_delete_confirm">Se eliminará la colección (los libros se mantienen en tu biblioteca).</string>
     <string name="add_book">Añadir libro</string>
     <string name="col_saga">Saga</string>
@@ -335,6 +336,7 @@
     <string name="buddy_reads">Lecturas conjuntas</string>
     <string name="new_buddy_read">Nueva lectura conjunta</string>
     <string name="buddy_empty">No participas en ninguna lectura conjunta.</string>
+    <string name="buddy_not_found">Esta lectura conjunta ya no existe o ya no participas en ella.</string>
     <plurals name="participants_count">
         <item quantity="one">%1$d participante</item>
         <item quantity="other">%1$d participantes</item>
@@ -373,6 +375,7 @@
     <string name="write_message">Escribe un mensaje</string>
     <string name="delete_group">Eliminar grupo</string>
     <string name="delete_group_confirm">Se eliminará el grupo para todos sus miembros. ¿Continuar?</string>
+    <string name="group_not_found">Este grupo ya no existe o ya no formas parte de él.</string>
     <string name="leave_group">Salir del grupo</string>
 
     <!-- Notificaciones -->

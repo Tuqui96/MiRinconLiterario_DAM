@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class CollectionsUi(
+    /** true hasta la primera respuesta de Firestore; así no se confunde "cargando" con "ya no existe". */
+    val loading: Boolean = true,
     val collections: List<BookCollection> = emptyList(),
     val library: List<UserBook> = emptyList()
 ) {
@@ -46,7 +48,7 @@ class CollectionsViewModel(
     private val uid = Session.uid
 
     val ui: StateFlow<CollectionsUi> = combine(repo.observeCollections(uid), library.observeLibrary(uid)) { c, l ->
-        CollectionsUi(c.sortedBy { it.name.lowercase() }, l)
+        CollectionsUi(loading = false, collections = c.sortedBy { it.name.lowercase() }, library = l)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CollectionsUi())
 
     fun create(name: String, type: TipoColeccion) {

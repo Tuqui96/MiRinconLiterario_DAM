@@ -108,10 +108,16 @@ fun CollectionDetailScreen(id: String, onBack: () -> Unit, onOpenBook: (String) 
 
     Column(Modifier.fillMaxSize()) {
         AppTopBar(c?.name.orEmpty(), onBack, actions = {
-            IconButton({ adding = true }) { Icon(Icons.Filled.Add, stringResource(R.string.add_book)) }
-            IconButton({ deleting = true }) { Icon(Icons.Filled.Delete, stringResource(R.string.delete)) }
+            // Sin colección no tiene sentido añadir ni borrar
+            if (c != null) {
+                IconButton({ adding = true }) { Icon(Icons.Filled.Add, stringResource(R.string.add_book)) }
+                IconButton({ deleting = true }) { Icon(Icons.Filled.Delete, stringResource(R.string.delete)) }
+            }
         })
-        if (c == null) return@Column
+        if (c == null) {
+            if (!ui.loading) EmptyState(stringResource(R.string.collection_not_found))
+            return@Column
+        }
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.collection_progress, ui.readCount(c), ui.totalOf(c)), style = MaterialTheme.typography.titleMedium)
             ProgressBar(if (ui.totalOf(c) == 0) 0f else ui.readCount(c).toFloat() / ui.totalOf(c))

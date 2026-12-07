@@ -41,6 +41,8 @@ class GroupsViewModel(private val repo: GroupRepository = Graph.groupRepository)
 }
 
 data class GroupDetailUi(
+    /** true hasta la primera respuesta de Firestore; así no se confunde "cargando" con "el grupo no existe". */
+    val loading: Boolean = true,
     val group: Group? = null,
     val members: List<UserProfile> = emptyList(),
     val upcoming: List<GroupUpcoming> = emptyList(),
@@ -62,7 +64,8 @@ class GroupDetailViewModel(private val id: String, private val repo: GroupReposi
         repo.observe(id), membersFlow, repo.observeUpcoming(id), repo.observeMessages(id),
         Graph.buddyReadRepository.observeByGroup(id)
     ) { g, members, up, msgs, br ->
-        GroupDetailUi(g, members, up.sortedBy { it.date }, msgs.sortedBy { it.createdAt }, br)
+        GroupDetailUi(loading = false, group = g, members = members, upcoming = up.sortedBy { it.date },
+            messages = msgs.sortedBy { it.createdAt }, buddyReads = br)
     }.combine(Graph.libraryRepository.observeLibrary(Session.uid)) { ui, lib -> ui.copy(library = lib) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GroupDetailUi())
 
