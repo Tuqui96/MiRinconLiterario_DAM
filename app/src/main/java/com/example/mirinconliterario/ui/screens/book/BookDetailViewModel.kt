@@ -141,18 +141,20 @@ class BookDetailViewModel(
 
     /**
      * Guarda el progreso. Si llega al total, el libro pasa a "Leído".
-     * @return false si los datos no son válidos
+     * El total escrito en el diálogo se respeta aunque el libro ya tuviera uno (antes se ignoraba sin avisar);
+     * si se deja vacío o a 0, se mantiene el que había.
      */
     fun saveProgress(reading: Reading, page: Int, minutes: Int, totalPages: Int, totalMinutes: Int) {
         val isAudio = reading.format == Formato.AUDIOLIBRO
-        val pagesTotal = if (reading.totalPages > 0) reading.totalPages else totalPages
-        val minutesTotal = if (reading.totalMinutes > 0) reading.totalMinutes else totalMinutes
+        val pagesTotal = if (totalPages > 0) totalPages else reading.totalPages
+        val minutesTotal = if (totalMinutes > 0) totalMinutes else reading.totalMinutes
         if ((!isAudio && pagesTotal > 0 && page > pagesTotal) || (isAudio && minutesTotal > 0 && minutes > minutesTotal)) {
             _message.value = UiState.Error(R.string.err_progress_over_total); return
         }
         act {
             if (pagesTotal != reading.totalPages || minutesTotal != reading.totalMinutes) {
-                library.updateTotals(uid, reading, pagesTotal, minutesTotal)
+                // Mismo cambio que "Editar datos del libro": biblioteca y todas las lecturas del libro quedan coherentes
+                library.updateBookLength(uid, reading.bookId, pagesTotal, minutesTotal)
             }
             val updated = reading.copy(totalPages = pagesTotal, totalMinutes = minutesTotal)
             val finished = library.updateProgress(uid, updated, page, minutes)

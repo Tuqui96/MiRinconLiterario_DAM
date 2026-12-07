@@ -181,12 +181,6 @@ class LibraryRepository(private val db: FirebaseFirestore) {
         return finished
     }
 
-    /** Fija el total de páginas / minutos (por si el libro no lo traía). */
-    suspend fun updateTotals(uid: String, reading: Reading, pages: Int, minutes: Int) {
-        readings(uid).document(reading.id).update(mapOf("totalPages" to pages, "totalMinutes" to minutes)).await()
-        if (pages > 0) library(uid).document(reading.bookId).update("totalPages", pages).await()
-    }
-
     suspend fun updateReadingDates(uid: String, readingId: String, start: Long, end: Long) {
         readings(uid).document(readingId).update(mapOf("startDate" to start, "endDate" to end)).await()
     }
