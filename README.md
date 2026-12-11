@@ -26,14 +26,25 @@ lecturas, citas y notas, valoraciones, estadísticas, comunidad, lecturas conjun
 - **Información del libro** (icono ℹ): ISBN y año de publicación.
 - **Inicio:** "Leyendo ahora" y "Tu recorrido" (última lectura, lecturas actuales en carrusel y próxima lectura).
 - La barra de navegación inferior está disponible en todas las pantallas tras iniciar sesión.
+- Si se abre un grupo, una lectura conjunta o una colección que ya no existe (o de la que ya no formas parte), por
+  ejemplo desde una notificación antigua, se muestra un mensaje en lugar de una pantalla vacía.
+
+## Modo oscuro
+
+La app sigue el ajuste del móvil: `Theme.kt` define un esquema de colores claro y otro oscuro, y
+`isSystemInDarkTheme()` elige uno. El arranque también respeta el modo: `res/values-night/themes.xml` pone el fondo
+oscuro de la ventana para que no se vea un destello blanco al abrir la app.
 
 ## Importar libros desde un CSV
 
 En **Perfil → Importar libros** se puede subir un CSV (exportado de Goodreads o StoryGraph, o una hoja de Excel/Sheets
-guardada como CSV) para añadir libros ya leídos. Se detecta solo la codificación (UTF-8 o Windows-1252), el separador
+guardada como CSV) para añadir libros a la biblioteca. Se detecta solo la codificación (UTF-8 o Windows-1252), el separador
 (`,` `;` tabulador) y las columnas por su nombre en español o inglés (Título, Autor, ISBN, Páginas, Año, Valoración,
 Fecha de lectura, Estado, Formato, Opinión). Hay vista previa antes de guardar; los libros que ya estén en la
-biblioteca se omiten; sin columna de estado se importan como "Leídos"; las portadas se añaden después desde la ficha.
+biblioteca se omiten; el estado puede ser leído, leyendo, por leer o abandonado (sin columna de estado se importan como
+"Leídos"); las portadas se añaden después desde la ficha. Si un título lleva la serie al final, como en
+`Título (Serie, #2)`, se separa la serie del título y, si se marca la casilla de la vista previa, se crea una colección
+por serie con los libros ordenados por número (también se añaden los que ya estaban en la biblioteca).
 La valoración y la opinión importadas son privadas (no se publican). Archivo de ejemplo: `docs/ejemplo_importacion.csv`.
 Es una mejora fuera del anteproyecto original y se presenta como tal.
 
@@ -67,8 +78,12 @@ util              UiState, formateadores, estadísticas y filtros (puros y teste
 ## Pruebas
 
 ```
-./gradlew testDebugUnitTest            # tests unitarios (estadísticas, filtros, spoilers, validaciones, AuthViewModel)
+./gradlew testDebugUnitTest            # 37 tests unitarios
 ./gradlew connectedDebugAndroidTest    # tests de interfaz (necesita emulador)
 ```
+- Unitarios: estadísticas, filtros, spoilers y validaciones (`StatsAndLogicTest`), `AuthViewModel`, lectura del CSV de
+  importación (`CsvImportTest`) y búsqueda con respaldo en Open Library (`BookSearchServiceTest`).
+- De interfaz: componentes reutilizables (`ComponentsUiTest`) y escritura de texto con tildes y eñes (`SpanishTextInputTest`).
+
 Tabla de pruebas manuales y fichas de operación: carpeta `docs/`.
 

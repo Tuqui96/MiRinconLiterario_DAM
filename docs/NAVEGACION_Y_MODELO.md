@@ -35,6 +35,7 @@ flowchart TD
     Profile --> Stats[Estadísticas]
     Profile --> Quotes
     Profile --> Collections
+    Profile --> Import[Importar libros]
     Notifications --> BuddyDetail
     Notifications --> GroupDetail
     Notifications --> Book
@@ -44,6 +45,8 @@ flowchart TD
 La barra inferior (Inicio, Biblioteca, Buscar, Comunidad, Perfil) se muestra en todas las pantallas una vez iniciada
 la sesión; solo se oculta en Splash, Login, Registro y recuperar contraseña. Desde la ficha del libro, "Citas y notas"
 se ve como post-its en la propia ficha, y la pantalla completa (`Quotes`) se abre con "Ver todos" o desde el Perfil.
+Si una notificación lleva a un grupo, una lectura conjunta o una colección que ya no existe (o de la que ya no formas
+parte), la pantalla de detalle muestra un mensaje que lo explica en lugar de quedarse vacía.
 
 ## Modelo lógico en Firestore (cambios respecto al borrador del plan)
 
@@ -63,3 +66,5 @@ El modelo es el del diseño inicial del proyecto, con estos ajustes de implement
 - `buddyReads/{id}`: guarda `bookTitle`, `coverUrl`, `totalPages` para listarlas sin leer el catálogo.
 - `users/{uid}/following/{other}`: guarda `username` y `displayName`.
 - `users/{uid}/notifications/{id}`: añade `fromName` y `text`.
+- `users/{uid}/collections/{id}`: `bookIds[]` guarda los libros en orden; la importación CSV crea una colección por
+  serie con los libros ordenados por su número.
