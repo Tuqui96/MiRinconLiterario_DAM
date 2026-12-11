@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Mi Rincón Literario
+  Fichero: themes.xml
+  Funcionalidad: Tema de la ventana en modo claro. Es lo que Android muestra al abrir la app, antes de que
+  Compose pinte la primera pantalla, así que el fondo coincide con el de la app (GreyBg en Color.kt).
+  Autora: Marta Gómez Palencia
+-->
 <resources>
 
-    <style name="Theme.MiRinconLiterario" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.MiRinconLiterario" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFF4F2F8</item>
+        <item name="android:colorBackground">#FFF4F2F8</item>
+    </style>
 </resources>

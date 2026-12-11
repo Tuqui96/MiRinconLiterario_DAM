@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Mi Rincón Literario
+  Fichero: themes.xml (values-night)
+  Funcionalidad: Tema de la ventana en modo oscuro. Android usa esta versión cuando el móvil está en modo
+  oscuro, para que el arranque no salga en blanco; el fondo coincide con el de la app (NightBg en Color.kt).
+  Autora: Marta Gómez Palencia
+-->
+<resources>
+
+    <style name="Theme.MiRinconLiterario" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF141218</item>
+        <item name="android:colorBackground">#FF141218</item>
+    </style>
+</resources>
